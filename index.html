@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考研数据台 · 全国招生单位与专业目录对照</title>
+<meta name="description" content="全国 936 个硕士研究生招生单位，985/211/双一流标注，部分院校已录入考试科目、复试线与统考名额。">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/liquid.css">
+<script>try{var t=localStorage.getItem("ky-theme");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+</head>
+<body data-page="index">
+<svg class="lg-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+  <!-- 折射用的位移贴图：底频噪声 → 模糊 → 拿它去推像素。
+       中心位移小、边缘位移大，才有「透镜」而不是「液化」的感觉。 -->
+  <filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="11" result="turb"/>
+    <feGaussianBlur in="turb" stdDeviation="9" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><i></i><span>考研数据台</span></a>
+  <div class="nav-links">
+    <a href="index.html" class="on"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-4 8 4v11"/><path d="M9 20v-6h6v6"/></svg><span>院校库</span></a>
+    <a href="posts.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12h5"/></svg><span>经验帖</span></a>
+    <a href="charts.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="12" width="3" height="7" rx="1"/><rect x="12.5" y="8" width="3" height="11" rx="1"/><rect x="18" y="14" width="3" height="5" rx="1"/></svg><span>数据洞察</span></a>
+    <a href="subject.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3z"/><path d="M17 7h2v13H8"/></svg><span>科目说明</span></a>
+  </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色" title="切换深色 / 浅色">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg>
+    </button>
+</div></nav>
+
+<main class="wrap">
+  <div class="console">
+  <section class="hero">
+    <h1>全国招生单位，一处查</h1>
+    <p>研招网名录里的招生单位全在这里，含 985 / 211 / 双一流标注与自划线资格。106 个专业代码的招生目录已从研招网抓取（以计算机与电子信息为主，兼及哲学、经济、法学、理学等）：考试科目、拟招生、推免、统考名额，可横向对比。部分院校另有历年拟录取人数与官方报录比。</p>
+    <div class="hero-stats">
+      <div><b id="statTotal">—</b><span>招生单位</span></div>
+      <div><b id="stat211">—</b><span>985 / 211</span></div>
+      <div><b id="statData">—</b><span>已录专业</span></div>
+      <div><b id="statPrograms">—</b><span>专业条目</span></div>
+    </div>
+  </section>
+
+  <div class="search-box">
+<input id="q" type="search" placeholder="搜索院校、城市或专业代码" autocomplete="off">
+        <button class="search-go" type="button" aria-label="聚焦搜索框" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+  </div>
+
+  <div class="filters">
+    <div class="frow"><span class="flabel">地区</span><div id="fRegion" class="frow" style="gap:6px"></div></div>
+    <div class="frow"><span class="flabel">层次</span><div id="fLevel" class="frow" style="gap:6px"></div></div>
+    <div class="frow"><span class="flabel">类型</span><div id="fType" class="frow" style="gap:6px"></div></div>
+    <div class="frow"><span class="flabel">专业课</span><div id="fMajor" class="frow" style="gap:6px"></div></div>
+    <div class="frow"><span class="flabel">历年数据</span><div id="fHistory" class="frow" style="gap:6px"></div></div>
+  </div>
+
+  </div>
+
+  <div class="tip-bar" id="tipBar">
+    <span><b id="tipN">—</b> 所院校已录入专业目录，可对比考试科目、拟招生与统考名额</span>
+    <button id="tipBtn" type="button">只看这些 →</button>
+  </div>
+
+  <div class="result-bar">
+    <span>共 <b id="count">0</b> 个招生单位<span class="shown-wrap">，已显示 <b id="shown">0</b> 个</span></span>
+    <div class="bar-right">
+      <label class="tog"><input type="checkbox" id="onlyData"> 只看已收录专业</label>
+      <select class="sortsel" id="sort">
+        <option value="default">按层次与收录情况</option>
+        <option value="scoreAsc">复试线从低到高</option>
+        <option value="scoreDesc">复试线从高到低</option>
+        <option value="name">按单位代码</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>招生单位名录来自研招网「院校信息库」；985 / 211 依据教育部公布名单匹配。专业目录（考试科目、拟招生、推免）来自研招网专业目录接口，覆盖 128 个专业代码；未登录只能取每个「学校 × 专业」的前 10 条方向，超过的在备注里注明。历年拟录取人数与官方报录比来自各校研招网自己公布的名单与统计。<br>
+  标记「专业目录未收录」的单位，表示这些专业代码下都没有招生记录。复试线为手工核对，不等于录取线，报考前请以院校官网当年公告为准。</p>
+</div></footer>
+
+<script src="assets/theme.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/liquid-glass.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

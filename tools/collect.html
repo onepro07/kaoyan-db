@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>经验帖采集器 · 考研数据台</title>
+<style>
+  :root{
+    --bg:#f5f6f8;--card:#fff;--ink:#14161a;--ink-2:#5b6572;--ink-3:#8d97a5;--ink-4:#aeb6c2;
+    --line:#e4e7ec;--line-2:#eef1f4;--brand:#2456d6;--brand-ink:#1a41a8;--brand-soft:#ecf1fd;
+    --red:#cc3a3a;--red-soft:#fdeeee;--green:#10795a;--green-soft:#e8f6f1;--r:10px;
+    --shadow:0 1px 2px rgba(20,22,26,.04),0 4px 16px -8px rgba(20,22,26,.1);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,input,textarea,select{font:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  .nav{position:sticky;top:0;z-index:9;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:18px;height:56px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15px}
+  .brand i{width:23px;height:23px;border-radius:7px;background:linear-gradient(135deg,var(--brand),#4b7bea);position:relative}
+  .brand i::after{content:"";position:absolute;inset:7px;border:2px solid #fff;border-radius:2px}
+  .nav a.back{margin-left:auto;font-size:13px;color:var(--ink-2)}
+  .nav a.back:hover{color:var(--ink)}
+
+  h1{font-size:22px;font-weight:650;letter-spacing:-.4px;margin:30px 0 6px}
+  .lead{margin:0 0 6px;color:var(--ink-2);font-size:13.5px;max-width:700px}
+
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);margin-top:14px}
+  .step-h{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .step-n{width:21px;height:21px;border-radius:50%;background:var(--brand);color:#fff;font-size:11.5px;font-weight:600;display:grid;place-items:center;flex-shrink:0}
+  .step-h h2{margin:0;font-size:14.5px;font-weight:650}
+  .step p{margin:6px 0 0;font-size:12.6px;color:var(--ink-2);line-height:1.7}
+  .step p b{color:var(--ink);font-weight:600}
+  code{font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--line-2);padding:2px 5px;border-radius:4px;color:var(--ink-2)}
+
+  .bm{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:9px 16px;border-radius:8px;background:var(--brand);color:#fff;font-size:13.5px;font-weight:550;box-shadow:0 1px 2px rgba(36,86,214,.3);user-select:none}
+  .bm:hover{background:var(--brand-ink)}
+  .bm-hint{margin-top:9px!important;font-size:12px!important;color:var(--ink-3)!important}
+  .kbd{font:11px/1 ui-monospace,monospace;border:1px solid var(--line);border-radius:4px;padding:2px 5px;background:var(--bg);color:var(--ink-3)}
+
+  textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:#fcfcfd;outline:none;resize:vertical}
+  textarea:focus{border-color:#a8bdf0;box-shadow:0 0 0 3px rgba(36,86,214,.1)}
+
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink-2);padding:7px 13px;border-radius:7px;font-size:12.8px;transition:all .14s}
+  .btn:hover{border-color:#c5cddb;color:var(--ink)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:550}
+  .btn.primary:hover{background:var(--brand-ink)}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--red);border-color:#f0d4d4}
+  .btn.danger:hover{background:var(--red-soft)}
+
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+  label.f{display:flex;flex-direction:column;gap:4px;font-size:11.8px;color:var(--ink-3)}
+  label.f input,label.f select{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:13px;color:var(--ink);background:#fff;outline:none}
+  label.f input:focus,label.f select:focus{border-color:#a8bdf0;box-shadow:0 0 0 3px rgba(36,86,214,.1)}
+  label.f.wide{grid-column:1/-1}
+
+  .msg{margin-top:10px;font-size:12.5px;color:var(--green);min-height:18px}
+  .msg.err{color:var(--red)}
+
+  .queue{margin-top:14px}
+  .qitem{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:11px 13px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+  .qitem .qmain{min-width:0;flex:1}
+  .qitem .qt{font-size:13.2px;font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qitem .qm{font-size:11.8px;color:var(--ink-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qitem .qx{flex-shrink:0}
+  .empty{color:var(--ink-4);font-size:12.8px;padding:14px 0}
+
+  .warn{background:#fdf4e3;border:1px solid #f0e0bf;border-radius:8px;padding:11px 13px;font-size:12.4px;color:#7d5005;line-height:1.65;margin-top:12px}
+  footer{margin:34px 0 50px;font-size:12px;color:var(--ink-4);line-height:1.7}
+
+  /* ---------- 透明液体玻璃覆盖层（与主站一致） ---------- */
+  body{
+    background:
+      repeating-linear-gradient(115deg, rgba(146,162,192,.085) 0 1px, transparent 1px 108px),
+      radial-gradient(760px 560px at 12% -4%, rgba(146,186,255,.22), transparent 62%),
+      radial-gradient(700px 520px at 88% 0%, rgba(186,156,255,.2), transparent 60%),
+      radial-gradient(660px 620px at 80% 50%, rgba(136,226,206,.16), transparent 62%),
+      linear-gradient(168deg,#f7f8fc 0%,#eef0f7 38%,#f5f4fa 70%,#eceff6 100%);
+    background-attachment:fixed;
+  }
+  body::before{
+    content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(34% 26% at 22% 28%, rgba(255,255,255,.95), transparent 70%),
+      radial-gradient(30% 24% at 78% 58%, rgba(198,205,220,.34), transparent 70%),
+      radial-gradient(26% 22% at 46% 86%, rgba(255,255,255,.78), transparent 70%);
+    filter:blur(40px);animation:drift 26s ease-in-out infinite alternate;
+  }
+  @keyframes drift{0%{transform:translate3d(-1.5%,-1%,0) scale(1)}100%{transform:translate3d(2%,2%,0) scale(1.08)}}
+  .nav{background:rgba(255,255,255,.4);backdrop-filter:saturate(240%) blur(11px);-webkit-backdrop-filter:saturate(240%) blur(11px);border-bottom:1px solid rgba(126,140,160,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 8px 24px -18px rgba(18,21,26,.5)}
+  .step{
+    background:rgba(255,255,255,.3);backdrop-filter:saturate(240%) blur(11px);-webkit-backdrop-filter:saturate(240%) blur(11px);
+    border:1px solid rgba(126,140,160,.16);border-radius:16px;padding:17px 19px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 28px -14px rgba(18,21,26,.26);margin-top:14px;
+  }
+  .step-n{background:linear-gradient(140deg,#5b8cff,#7b6cff);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 14px -8px rgba(61,110,240,.9)}
+  .bm{background:linear-gradient(140deg,#5b8cff,#7b6cff);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px rgba(61,110,240,.95)}
+  .bm:hover{background:linear-gradient(140deg,#4d7ef5,#6f5ff5)}
+  .kbd{background:rgba(255,255,255,.5);border-color:rgba(126,140,160,.17)}
+  textarea{
+    background:rgba(255,255,255,.58);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(126,140,160,.19);border-radius:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  textarea:focus{background:rgba(126,140,160,.19);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 3px rgba(61,110,240,.16)}
+  .btn{
+    background:rgba(255,255,255,.55);border:1px solid rgba(126,140,160,.17);border-radius:999px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  .btn:hover{background:rgba(126,140,160,.19);border-color:rgba(126,140,160,.3)}
+  .btn.primary{background:linear-gradient(140deg,#5b8cff,#7b6cff);border-color:rgba(255,255,255,.5);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 22px -12px rgba(61,110,240,.95)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--red);border-color:rgba(126,140,160,.17)}
+  .btn.danger:hover{background:rgba(210,69,69,.12)}
+  label.f input,label.f select{
+    background:rgba(255,255,255,.58);border:1px solid rgba(126,140,160,.19);border-radius:10px;
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  label.f input:focus,label.f select:focus{background:rgba(126,140,160,.19);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 3px rgba(61,110,240,.16)}
+  .qitem{
+    background:rgba(255,255,255,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(126,140,160,.16);border-radius:12px;padding:11px 13px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85);
+  }
+  .warn{background:rgba(253,240,216,.62);border:1px solid rgba(126,140,160,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  h1{text-shadow:0 1px 0 rgba(126,140,160,.16)}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="../index.html"><i></i>考研数据台</a>
+  <a class="back" href="../posts.html">经验帖 →</a>
+</div></nav>
+
+<main class="wrap">
+  <h1>经验帖采集器</h1>
+  <p class="lead">知乎、贴吧、小红书的正文只在你登录后的浏览器里才加载，服务端直接请求会被拦。所以采集放在你这边做：用书签小工具取当前页面的标题、摘要和链接，导出 JSONL，再并入站点数据。</p>
+
+  <div class="step">
+    <div class="step-h"><span class="step-n">1</span><h2>把这个按钮拖到书签栏</h2></div>
+    <p>拖一次就行。之后在知乎、贴吧、小红书的帖子里点它，会把 <b>标题、链接、作者、正文前 300 字</b> 复制到剪贴板。</p>
+    <a class="bm" id="bm" href="#">抓这篇帖子</a>
+    <p class="bm-hint">拖不动就把按钮拖到浏览器书签栏；没有书签栏可按 <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">B</span> 显示。</p>
+    <p class="bm-hint">取不到内容时，先在页面上手动选中要摘的段落，再点按钮。</p>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><span class="step-n">2</span><h2>粘贴回来，补几个字段</h2></div>
+    <p>把剪贴板里的内容粘进下面。识别到链接和标题后，填院校、专业、分数这些结构化信息，方便站内筛选。</p>
+    <textarea id="raw" rows="4" placeholder='粘贴书签小工具复制的内容，或者直接粘一行 JSON：{"title":"...","url":"...","source":"知乎","author":"...","excerpt":"..."}'></textarea>
+    <div class="row">
+      <button class="btn primary" id="parseBtn">解析</button>
+      <button class="btn" id="clearRaw">清空</button>
+      <span class="msg" id="msg"></span>
+    </div>
+
+    <div class="grid">
+      <label class="f">来源
+        <select id="fSource">
+          <option>知乎</option><option>贴吧</option><option>小红书</option>
+          <option>公众号</option><option>B站</option><option>学校官网</option>
+          <option>个人博客</option><option>考研网站</option>
+        </select>
+      </label>
+      <label class="f">院校<input id="fSchool" placeholder="郑州大学"></label>
+      <label class="f">专业<input id="fMajor" placeholder="网络与信息安全"></label>
+      <label class="f">专业代码<input id="fCode" placeholder="085412"></label>
+      <label class="f">学位
+        <select id="fDegree"><option value="">—</option><option>专硕</option><option>学硕</option></select>
+      </label>
+      <label class="f">年份<input id="fYear" type="number" placeholder="2025" min="2010" max="2030"></label>
+      <label class="f">初试分<input id="fScore" type="number" placeholder="369" min="0" max="500"></label>
+      <label class="f">本科背景<input id="fUnder" placeholder="某双非 · 物联网工程"></label>
+      <label class="f wide">标题<input id="fTitle" placeholder="标题会从粘贴内容里自动带出"></label>
+      <label class="f wide">链接<input id="fUrl" placeholder="https://..."></label>
+      <label class="f wide">摘要（≤200 字）<textarea id="fExcerpt" rows="3" maxlength="200" placeholder="用自己的话概括，别整段复制原文"></textarea></label>
+      <label class="f wide">要点（每行一条，2–3 条）<textarea id="fPoints" rows="3" placeholder="408 真题刷了 3 遍&#10;数学别只听课"></textarea></label>
+      <label class="f wide">标签（逗号分隔）<input id="fTags" placeholder="双非,一战,408,网安"></label>
+    </div>
+
+    <div class="row">
+      <button class="btn primary" id="addBtn">加入队列</button>
+      <button class="btn" id="resetBtn">重置表单</button>
+      <span class="msg" id="msg2"></span>
+    </div>
+    <div class="warn">只存标题、摘要、要点和链接，不存正文全文。摘要请用一句话概括，别把原文整段贴进来 —— 版权在作者手上，站点只做索引。</div>
+  </div>
+
+  <div class="step">
+    <div class="step-h"><span class="step-n">3</span><h2>导出并并入数据</h2></div>
+    <p>导出的是 JSONL（一行一条），放到项目 <code>data/inbox/</code> 下，然后执行 <code>node scripts/import-posts.js</code>，脚本会校验、按链接去重、写进 <code>data/posts.json</code> 并重新构建。</p>
+    <div class="row">
+      <button class="btn primary" id="expBtn">导出 JSONL</button>
+      <button class="btn" id="copyBtn">复制到剪贴板</button>
+      <button class="btn danger" id="wipeBtn">清空队列</button>
+      <span class="msg" id="msg3"></span>
+    </div>
+    <div class="queue" id="queue"></div>
+  </div>
+
+  <footer>
+    队列保存在这台电脑的浏览器本地（localStorage），不上传。<br>
+    采集他人内容用于个人学习与索引，转载全文请先取得作者授权。
+  </footer>
+</main>
+
+<script src="../assets/data.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  var pendingAuthor = "";
+
+  /* ---------- 书签小工具 ---------- */
+  // 在目标页面执行：抓标题 / 链接 / 作者 / 正文前 300 字，复制成 JSON
+  var BM = "javascript:(function(){" +
+    "var h=location.hostname,d=document,t='',u=location.href.split('#')[0],a='',b='';" +
+    "function q(s){try{return d.querySelector(s)}catch(e){return null}}" +
+    "t=(d.title||'').replace(/\\s*[-|_—]\\s*(知乎|百度贴吧|小红书).*$/,'').trim();" +
+    "var s=/(^|\\.)zhihu\\.com$/.test(h)?'知乎':/tieba\\.baidu\\.com$/.test(h)?'贴吧':/xiaohongshu\\.com$/.test(h)?'小红书':/mp\\.weixin\\.qq\\.com$/.test(h)?'公众号':/bilibili\\.com$/.test(h)?'B站':/edu\\.cn$/.test(h)?'学校官网':'个人博客';" +
+    "var au=q('.AuthorInfo-name')||q('.p_author_name')||q('.username')||q('[class*=author]');" +
+    "if(au)a=(au.innerText||'').replace(/\\s+/g,' ').trim().slice(0,20);" +
+    "var sel=['article .RichText','.RichText','#detail-desc','.note-content','.d_post_content','.article-content','.Post-RichText','article'];" +
+    "for(var i=0;i<sel.length;i++){var e=q(sel[i]);if(e&&e.innerText&&e.innerText.length>80){b=e.innerText;break}}" +
+    "if(!b){var g=window.getSelection?String(window.getSelection()):'';if(g.length>30)b=g}" +
+    "b=b.replace(/\\s+/g,' ').trim().slice(0,300);" +
+    "var o=JSON.stringify({title:t,url:u,source:s,author:a,excerpt:b,raw:b});" +
+    "function done(){try{alert('已复制，回到采集器页面粘贴即可。\\n\\n'+t)}catch(e){}}" +
+    "if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(o).then(done,fb)}else fb();" +
+    "function fb(){var x=d.createElement('textarea');x.value=o;d.body.appendChild(x);x.select();" +
+    "try{d.execCommand('copy');done()}catch(e){prompt('手动复制这段：',o)}d.body.removeChild(x)}" +
+    "})();";
+
+  document.getElementById("bm").setAttribute("href", BM);
+
+  /* ---------- 状态 ---------- */
+  var KEY = "ky.collect.v1";
+  var $ = function (s) { return document.querySelector(s); };
+  var queue = load();
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(queue)); } catch (e) {}
+  }
+  function say(el, text, err) {
+    var n = $(el);
+    n.textContent = text;
+    n.className = "msg" + (err ? " err" : "");
+    if (text) setTimeout(function () { if (n.textContent === text) n.textContent = ""; }, 3200);
+  }
+
+  /* ---------- 解析粘贴内容 ---------- */
+  function parse() {
+    var raw = $("#raw").value.trim();
+    if (!raw) { say("#msg", "先粘贴内容", true); return; }
+
+    var obj = null;
+    var start = raw.indexOf("{"), end = raw.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      try { obj = JSON.parse(raw.slice(start, end + 1)); } catch (e) { obj = null; }
+    }
+    if (!obj) {
+      // 退化成纯文本：尝试从里面捞出第一个 http 链接
+      var m = raw.match(/https?:\/\/[^\s"'）)]+/);
+      obj = { title: raw.split("\n")[0].slice(0, 60), url: m ? m[0] : "", excerpt: raw.slice(0, 200) };
+      say("#msg", "没识别到 JSON，按纯文本处理，请手动核对标题和链接", true);
+    } else {
+      say("#msg", "解析成功");
+    }
+
+    $("#fTitle").value = obj.title || "";
+    $("#fUrl").value = obj.url || "";
+    $("#fExcerpt").value = (obj.excerpt || obj.raw || "").slice(0, 200);
+    if (obj.source) {
+      var opt = Array.prototype.slice.call($("#fSource").options)
+        .filter(function (o) { return o.value === obj.source; })[0];
+      if (opt) $("#fSource").value = obj.source;
+    }
+    if (obj.author) { pendingAuthor = String(obj.author).slice(0, 20); }
+
+    // 从正文里猜院校：命中院校名录里的名字就自动填
+    var names = (window.KY && window.KY.schools ? window.KY.schools.schools : []).map(function (s) { return s.name; });
+    var text = (obj.title || "") + (obj.excerpt || "") + (obj.raw || "");
+    for (var i = 0; i < names.length; i++) {
+      if (names[i].length >= 4 && text.indexOf(names[i]) >= 0) { $("#fSchool").value = names[i]; break; }
+    }
+  }
+
+  /* ---------- 加入队列 ---------- */
+  function collectForm() {
+    var tags = $("#fTags").value.split(/[,，、\s]+/).filter(Boolean).slice(0, 6);
+    var points = $("#fPoints").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 4);
+    var title = $("#fTitle").value.trim();
+    var url = $("#fUrl").value.trim();
+
+    if (!title) { say("#msg2", "标题必填", true); return null; }
+    if (!/^https?:\/\//.test(url)) { say("#msg2", "链接必须是 http/https 开头", true); return null; }
+    if (queue.some(function (p) { return p.url.split("#")[0] === url.split("#")[0]; })) {
+      say("#msg2", "这个链接已经在队列里了", true); return null;
+    }
+
+    return {
+      title: title,
+      source: $("#fSource").value,
+      outlet: "",
+      author: pendingAuthor,
+      url: url,
+      school: $("#fSchool").value.trim(),
+      major: $("#fMajor").value.trim(),
+      code: $("#fCode").value.trim(),
+      degree: $("#fDegree").value,
+      year: $("#fYear").value ? Number($("#fYear").value) : null,
+      score: $("#fScore").value ? Number($("#fScore").value) : 0,
+      undergrad: $("#fUnder").value.trim(),
+      tags: tags,
+      excerpt: $("#fExcerpt").value.trim().slice(0, 200),
+      points: points,
+      access: "open"
+    };
+  }
+
+  function renderQueue() {
+    var box = $("#queue");
+    if (!queue.length) { box.innerHTML = '<div class="empty">队列还是空的。</div>'; return; }
+    box.innerHTML = queue.map(function (p, i) {
+      return '<div class="qitem"><div class="qmain">' +
+        '<div class="qt">' + esc(p.title) + "</div>" +
+        '<div class="qm">' + esc(p.source) + (p.school ? " · " + esc(p.school) : "") +
+        (p.year ? " · " + p.year : "") + (p.score ? " · " + p.score + " 分" : "") +
+        " · " + esc(p.url) + "</div></div>" +
+        '<button class="btn qx" data-x="' + i + '">删</button></div>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("[data-x]"), function (b) {
+      b.addEventListener("click", function () {
+        queue.splice(Number(b.dataset.x), 1);
+        save(); renderQueue();
+      });
+    });
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function toJSONL() {
+    return queue.map(function (p) {
+      var o = {
+        id: "",
+        title: p.title, source: p.source, outlet: p.outlet, author: p.author, url: p.url,
+        school: p.school, major: p.major, code: p.code, degree: p.degree,
+        year: p.year, score: p.score, undergrad: p.undergrad,
+        tags: p.tags, excerpt: p.excerpt, points: p.points, access: "open"
+      };
+      return JSON.stringify(o);
+    }).join("\n");
+  }
+
+  /* ---------- 事件 ---------- */
+  $("#parseBtn").addEventListener("click", parse);
+  $("#clearRaw").addEventListener("click", function () { $("#raw").value = ""; });
+
+  $("#addBtn").addEventListener("click", function () {
+    var p = collectForm();
+    if (!p) return;
+    queue.push(p);
+    save();
+    renderQueue();
+    say("#msg2", "已加入，共 " + queue.length + " 条");
+    $("#fTitle").value = ""; $("#fUrl").value = ""; $("#fExcerpt").value = "";
+    $("#fPoints").value = ""; $("#fTags").value = "";
+  });
+
+  $("#resetBtn").addEventListener("click", function () {
+    ["#fSchool", "#fMajor", "#fCode", "#fYear", "#fScore", "#fUnder", "#fTitle", "#fUrl", "#fExcerpt", "#fPoints", "#fTags"]
+      .forEach(function (s) { $(s).value = ""; });
+    say("#msg2", "已重置");
+  });
+
+  $("#expBtn").addEventListener("click", function () {
+    if (!queue.length) { say("#msg3", "队列为空", true); return; }
+    var d = new Date();
+    var name = "posts-" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + ".jsonl";
+    var blob = new Blob([toJSONL() + "\n"], { type: "application/x-ndjson" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    say("#msg3", "已导出 " + name + "，放到 data/inbox/ 下");
+  });
+
+  $("#copyBtn").addEventListener("click", function () {
+    if (!queue.length) { say("#msg3", "队列为空", true); return; }
+    var txt = toJSONL();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(function () { say("#msg3", "已复制"); }, function () { say("#msg3", "复制失败，请用导出", true); });
+    } else { say("#msg3", "浏览器不支持剪贴板，请用导出", true); }
+  });
+
+  $("#wipeBtn").addEventListener("click", function () {
+    if (!queue.length) return;
+    if (!confirm("清空队列里的 " + queue.length + " 条？导出的文件不受影响。")) return;
+    queue = []; save(); renderQueue(); say("#msg3", "已清空");
+  });
+
+  renderQueue();
+})();
+</script>
+</body>
+</html>

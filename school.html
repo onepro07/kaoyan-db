@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#0a0b0f">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>院校详情 · 考研数据台</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/theme.css">
+<link rel="stylesheet" href="assets/liquid.css">
+<script>try{var t=localStorage.getItem("ky-theme");document.documentElement.dataset.theme=(t==="dark")?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}</script>
+</head>
+<body data-page="school">
+<svg class="lg-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;pointer-events:none">
+  <!-- 折射用的位移贴图：底频噪声 → 模糊 → 拿它去推像素。
+       中心位移小、边缘位移大，才有「透镜」而不是「液化」的感觉。 -->
+  <filter id="lg-refract" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.007" numOctaves="2" seed="11" result="turb"/>
+    <feGaussianBlur in="turb" stdDeviation="9" result="soft"/>
+    <feDisplacementMap in="SourceGraphic" in2="soft" scale="18" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><i></i><span>考研数据台</span></a>
+  <div class="nav-links">
+    <a href="index.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V9l8-4 8 4v11"/><path d="M9 20v-6h6v6"/></svg><span>院校库</span></a>
+    <a href="posts.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12h5"/></svg><span>经验帖</span></a>
+    <a href="charts.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5"/><path d="M4 19h16"/><rect x="7" y="12" width="3" height="7" rx="1"/><rect x="12.5" y="8" width="3" height="11" rx="1"/><rect x="18" y="14" width="3" height="5" rx="1"/></svg><span>数据洞察</span></a>
+    <a href="subject.html"><svg class="ni" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h9a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3z"/><path d="M17 7h2v13H8"/></svg><span>科目说明</span></a>
+  </div>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换深色 / 浅色" title="切换深色 / 浅色">
+      <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+      <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.4 8.4 0 1 0 10.5 10.5z"/></svg>
+    </button>
+</div></nav>
+
+<div id="app"></div>
+
+<footer class="foot"><div class="wrap">
+  <p>数据来源：院校研究生院官网 2026 年招生公告。「统考名额」= 总计划 − 推免，未公布时标「—」。<br>
+  复试线只是进入复试的门槛，实际录取最低分通常更高，请以拟录取名单为准。</p>
+</div></footer>
+
+<script src="assets/theme.js"></script>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

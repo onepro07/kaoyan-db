@@ -1,0 +1,276 @@
+/* ============================================================
+   材质层：液态玻璃（Liquid Glass）
+   —— 只负责「玻璃怎么反光」，颜色全部来自 theme.css 的令牌，
+      所以同一套规则在浅色与深色下都成立。
+
+   三层光学结构，缺一件就退回普通毛玻璃：
+     1. 折射  backdrop-filter 挂 SVG 位移贴图，背景被轻微推弯
+     2. 亮边  1px 透明边框 + 148deg 渐变（左上亮、右下暗）
+     3. 厚度  四向内阴影，顶部 1px 白、底部 2px 黑
+   ============================================================ */
+
+:root {
+  --lg-blur: blur(15px) saturate(200%) brightness(1.03);
+  --lg-blur-lite: blur(12px) saturate(170%) brightness(1.02);
+  --lg-blur-refract: url(#lg-refract) blur(16px) saturate(205%) brightness(1.02);
+}
+
+/* ---------- 1. 玻璃基类 ---------- */
+.nav,
+.console,
+.detail-head,
+.chart-card,
+.card,
+.post,
+.subj,
+.plat,
+.notice,
+.tip-bar,
+.hero-stats div,
+.search-box input,
+.chip,
+.sortsel,
+.table-wrap,
+.more-btn,
+.p-read,
+.mini {
+  border: 1px solid transparent;
+  /* style.css 给这些元素设了白色 background-color（--glass），
+     不清掉的话会从半透明层后面透出来，玻璃就成了灰白色塑料 */
+  background-color: transparent;
+  /* 三层：主题染色 → 白色薄层（玻璃的光）→ 渐变描边 */
+  background-image:
+    linear-gradient(var(--lg-tint), var(--lg-tint)),
+    linear-gradient(var(--lg-fill), var(--lg-fill)),
+    var(--lg-line);
+  background-origin: border-box;
+  background-clip: padding-box, padding-box, border-box;
+  box-shadow: var(--lg-inset), var(--lg-drop);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  transition:
+    transform .26s cubic-bezier(.2, .9, .25, 1),
+    box-shadow .26s ease,
+    background-color .26s ease,
+    border-color .26s ease;
+}
+
+/* 大面板：折射 + 更亮的内高光 */
+.console,
+.nav,
+.detail-head,
+.chart-card {
+  -webkit-backdrop-filter: var(--lg-blur-refract);
+  backdrop-filter: var(--lg-blur-refract);
+  background-image:
+    linear-gradient(var(--lg-tint), var(--lg-tint)),
+    linear-gradient(var(--lg-fill-strong), var(--lg-fill-strong)),
+    var(--lg-line);
+}
+
+/* 卡片略收模糊，列表滚动更顺 */
+.card, .post, .subj, .plat, .notice {
+  -webkit-backdrop-filter: var(--lg-blur-lite);
+  backdrop-filter: var(--lg-blur-lite);
+  background-image:
+    linear-gradient(var(--lg-card-tint), var(--lg-card-tint)),
+    linear-gradient(var(--lg-fill), var(--lg-fill)),
+    var(--lg-line);
+}
+
+/* 小控件：更透，靠描边分层次 */
+.chip, .sortsel, .mini, .hero-stats div {
+  box-shadow: var(--lg-inset), 0 8px 20px -14px rgba(40, 52, 74, .45);
+}
+
+/* 搜索框：面板里的视觉中心，顶高光最亮 */
+.search-box input {
+  background-image:
+    linear-gradient(var(--lg-tint), var(--lg-tint)),
+    linear-gradient(rgba(255, 255, 255, .18), rgba(255, 255, 255, .08)),
+    var(--lg-line);
+  box-shadow: var(--lg-inset), 0 14px 30px -18px rgba(40, 52, 74, .5);
+}
+html[data-theme="dark"] .search-box input {
+  background-image:
+    linear-gradient(var(--lg-tint), var(--lg-tint)),
+    linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .05)),
+    var(--lg-line);
+}
+
+/* ---------- 2. 按压：玻璃被按下去再回弹 ---------- */
+.chip:active,
+.sortsel:active,
+.more-btn:active,
+.p-read:active,
+.tip-bar button:active,
+.theme-btn:active {
+  transform: scale(.965);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .18), inset 0 -1px 1px rgba(255, 255, 255, .35);
+}
+html[data-theme="dark"] .chip:active,
+html[data-theme="dark"] .sortsel:active,
+html[data-theme="dark"] .more-btn:active,
+html[data-theme="dark"] .p-read:active {
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .32), inset 0 -1px 1px rgba(255, 255, 255, .18);
+}
+.card:active, .post:active, .subj:active { transform: scale(.994); }
+
+.chip:hover {
+  background-image:
+    linear-gradient(var(--lg-tint), var(--lg-tint)),
+    linear-gradient(var(--lg-fill-strong), var(--lg-fill-strong)),
+    var(--lg-line);
+}
+
+/* 选中态：不透明渐变，不参与玻璃层 */
+.chip.on {
+  background-image: linear-gradient(145deg, rgba(126, 166, 255, .95), rgba(150, 130, 255, .92));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .62),
+    inset 0 -1px 2px rgba(40, 30, 90, .3),
+    0 10px 24px -14px rgba(120, 140, 255, .85);
+  border-color: transparent;
+}
+html[data-theme="dark"] .chip.on .n { color: rgba(11, 16, 32, .6); }
+html[data-theme="light"] .chip.on { background-image: linear-gradient(145deg, rgba(91, 140, 255, .95), rgba(123, 108, 255, .95)); }
+html[data-theme="light"] .chip.on .n { color: rgba(255, 255, 255, .82); }
+
+/* 卡片悬停：整块玻璃抬起来 */
+.card:hover, .post:hover, .subj:hover {
+  box-shadow: var(--lg-inset), var(--lg-drop-lift);
+  background-image:
+    linear-gradient(var(--lg-card-tint), var(--lg-card-tint)),
+    linear-gradient(var(--lg-fill-strong), var(--lg-fill-strong)),
+    var(--lg-line);
+}
+
+/* ---------- 3. 文字投影 ---------- */
+.hero h1,
+.detail-head h1,
+.chart-card h2,
+.card-name,
+.section h2,
+.brand,
+.hero-stats b {
+  text-shadow: var(--text-shadow-title);
+}
+.hero p,
+.chart-sub,
+.card-intro {
+  text-shadow: var(--text-shadow-body);
+}
+
+/* ---------- 4. 镜面扫光：玻璃的「水感」主要靠它 ---------- */
+.console::after,
+.detail-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 120% at 8% -30%, rgba(255, 255, 255, .34), transparent 62%),
+    radial-gradient(28% 60% at 96% 108%, rgba(255, 255, 255, .16), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: .75;
+}
+html[data-theme="dark"] .console::after,
+html[data-theme="dark"] .detail-head::after {
+  background:
+    radial-gradient(46% 120% at 8% -30%, rgba(255, 255, 255, .16), transparent 60%),
+    radial-gradient(28% 60% at 96% 108%, rgba(255, 255, 255, .08), transparent 70%);
+}
+
+/* ---------- 5. 校徽 ---------- */
+.brand i {
+  background: linear-gradient(145deg, #93b4ff 0%, #8f8cff 52%, #c08bff 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), 0 8px 20px -8px rgba(120, 140, 255, .9);
+}
+.brand i::after { border-color: rgba(255, 255, 255, .58); }
+html[data-theme="dark"] .brand i::after { border-color: rgba(20, 22, 30, .5); }
+
+/* ---------- 6. 滚动条 ---------- */
+::-webkit-scrollbar-thumb {
+  background: rgba(120, 136, 162, .35);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, .22);
+  background-clip: content-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip, .card, .post, .subj, .more-btn, .p-read, .theme-btn { transition: none !important; }
+}
+
+/* 移动端：模糊减一档，省电 */
+@media (max-width: 720px) {
+  .card, .post, .subj, .plat, .notice {
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+    backdrop-filter: blur(12px) saturate(160%);
+  }
+}
+
+/* ---------- 7. 浅色补丁 ----------
+   白玻璃压在淡紫底上，控件如果也用白色就分不出层级了，
+   所以搜索框与未选中的芯片改成「浅灰蓝 + 描边」。 */
+html[data-theme="light"] .search-box input {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#f7f9fe, #eaeff9) padding-box,
+    var(--lg-line) border-box;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(120, 138, 170, .2),
+    0 12px 26px -20px rgba(52, 68, 104, .45);
+}
+html[data-theme="light"] .chip:not(.on) {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#f7f9fe, #eef2fa) padding-box,
+    var(--lg-line) border-box;
+}
+html[data-theme="light"] .chip:not(.on):hover {
+  background:
+    linear-gradient(#ffffff, #f4f7fd) padding-box,
+    var(--lg-line) border-box;
+}
+html[data-theme="light"] .hero-stats div {
+  background:
+    linear-gradient(#ffffff, #f3f6fd) padding-box,
+    var(--lg-line) border-box;
+  border: 1px solid transparent;
+}
+html[data-theme="light"] .theme-btn {
+  background: linear-gradient(#ffffff, #f2f5fc);
+  border-color: rgba(140, 156, 184, .32);
+  color: #5a6474;
+}
+html[data-theme="light"] .theme-btn:hover { color: #12151a; }
+
+/* 表格是纯读数区：和卡片一样压实，只留边缘的一圈光 */
+.table-wrap {
+  background-image:
+    linear-gradient(var(--lg-card-tint), var(--lg-card-tint)),
+    linear-gradient(var(--lg-fill), var(--lg-fill)),
+    var(--lg-line);
+  background-clip: padding-box, padding-box, border-box;
+}
+
+/* 详情页标题卡：字多、行密，压实一档再留扫光 */
+.detail-head {
+  background-image:
+    linear-gradient(var(--lg-card-tint), var(--lg-card-tint)),
+    linear-gradient(var(--lg-fill), var(--lg-fill)),
+    var(--lg-line);
+  background-clip: padding-box, padding-box, border-box;
+}
+html[data-theme="dark"] .console::after,
+html[data-theme="dark"] .detail-head::after {
+  background:
+    radial-gradient(46% 120% at 8% -30%, rgba(255, 255, 255, .1), transparent 58%),
+    radial-gradient(28% 60% at 96% 108%, rgba(255, 255, 255, .06), transparent 70%);
+}
